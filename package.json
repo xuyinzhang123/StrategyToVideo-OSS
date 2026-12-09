@@ -17,6 +17,7 @@
     "check:nl-preview": "node tools/check_nl_preview.cjs",
     "check:accept": "python engine_next/tests/accept_strategy_video.py --run strategy_600000_A",
     "check:accept:neg": "python tools/check_accept_negative.py",
+    "check:presets": "node tools/check_presets_and_hints.cjs",
     "e2e:card": "node tools/e2e_strategy_card_web.cjs"
   },
   "engines": {

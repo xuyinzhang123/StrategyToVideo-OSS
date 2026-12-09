@@ -13,6 +13,7 @@ const {
 } = require('./src/taskManager');
 const engineBridge = require('./src/engineBridge');
 const { previewNl } = require('./src/nlPreview');
+const { listPresets, PRESET_SCHEMA } = require('./src/presetCards.cjs');
 
 // 请求体上限。
 // V0.2 起用户 CSV 随 JSON 一起提交（浏览器 FileReader → csvText），需留出转义余量：
@@ -160,6 +161,12 @@ function handler(req, res) {
     const info = getHealthInfo();
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(info, null, 2));
+    return;
+  }
+  // 预设策略卡：只读清单。每张卡的 text 都经离线解析器验证为可执行，
+  // 点击后仍走「解析 → 勾选确认」流程，不绕过任何门禁。
+  if (req.method === 'GET' && pathname === '/api/presets') {
+    sendJson(res, 200, { ok: true, schema: PRESET_SCHEMA, presets: listPresets() });
     return;
   }
   if (req.method === 'POST' && pathname === '/api/nl/preview') {
