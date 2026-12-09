@@ -1,6 +1,6 @@
 {
   "name": "strategy-to-video-oss-v01",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "description": "Strategy to Video Open Source — 本地优先的策略可视化与视频生成工具：MACD 演示（SIMULATED）+ 用户 CSV 导入（V0.2）+ 策略卡自动取数/回测/视频（V0.3）+ 离线自然语言描述策略（V0.4）",
   "license": "MIT",
@@ -17,6 +17,7 @@
     "check:nl-preview": "node tools/check_nl_preview.cjs",
     "check:accept": "python engine_next/tests/accept_strategy_video.py --run strategy_600000_A",
     "check:accept:neg": "python tools/check_accept_negative.py",
+    "check:presets": "node tools/check_presets_and_hints.cjs",
     "e2e:card": "node tools/e2e_strategy_card_web.cjs"
   },
   "engines": {

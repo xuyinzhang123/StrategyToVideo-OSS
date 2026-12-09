@@ -277,6 +277,8 @@
     // V0.4 阶段 B：先写策略、再填标的。解析在本机完成（不联网、不调 AI），
     // 结果必须点「确认并填入」才会被提交；确认后任何手工改动都会作废该状态。
     nlState = { confirmed: null, draft: null };
+    paramsForm.appendChild(renderPresetBox());
+    bindPresetBox();
     paramsForm.appendChild(renderNlBox());
     bindNlBox();
 
@@ -427,6 +429,54 @@
    * 服务端会用与执行完全相同的门禁重算参数与规则串，
    * 因此「界面显示的规则」与「提交的 params」不会分叉。
    * ==================================================================== */
+
+  // ---- 预设策略卡（V0.6 方向）----
+  // 点一张预设 = 把它的中文描述填进下方输入框并自动解析。
+  // 预设卡不直接产出参数、不绕过确认：仍走 nlParse → 勾选默认值 → 确认填入 的完整门禁。
+  function renderPresetBox() {
+    return el(
+      '<div class="field field-wide preset-box" id="preset-box">' +
+      '<label>快速开始 <span class="nl-tag">可选 · 点一下填入策略</span></label>' +
+      '<div class="preset-grid" id="preset-grid"><span class="field-hint">加载预设中…</span></div>' +
+      '<span class="field-hint">预设只是结构正确的起点，不是「这只股票该用什么策略」的建议。'
+      + '点选后仍需在下面核对规则与默认值并确认；适不适合你的标的请看结果页提示与策略适配指南。</span>' +
+      '</div>'
+    );
+  }
+
+  function bindPresetBox() {
+    var grid = findEl('preset-grid');
+    if (!grid) return;
+    fetch('/api/presets').then(function (r) { return r.json(); }).then(function (payload) {
+      if (!payload || !payload.ok || !payload.presets) {
+        grid.innerHTML = '<span class="field-hint">预设卡暂不可用，可直接用下方输入框描述策略。</span>';
+        return;
+      }
+      grid.innerHTML = '';
+      payload.presets.forEach(function (p) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ghost-btn preset-btn';
+        btn.setAttribute('data-preset-id', p.id);
+        btn.title = p.note || '';
+        btn.textContent = p.name || p.id;
+        btn.addEventListener('click', function () {
+          var ta = findEl('nl-text');
+          if (!ta) return;
+          ta.value = p.text;
+          // 触发与手动输入一致的失效逻辑，再解析（解析结果仍需用户勾选确认）。
+          nlState.draft = null;
+          invalidateNl('你选择了一张预设策略卡');
+          var st = findEl('nl-status');
+          if (st) { st.className = 'nl-status'; st.textContent = '已填入预设「' + (p.name || p.id) + '」，请解析并核对规则。'; }
+          nlParse({});
+        });
+        grid.appendChild(btn);
+      });
+    }).catch(function () {
+      grid.innerHTML = '<span class="field-hint">预设卡加载失败，可直接用下方输入框描述策略。</span>';
+    });
+  }
 
   function renderNlBox() {
     return el(
@@ -1276,6 +1326,13 @@
         if (r0.trace) {
           h0 += '<div><b>溯源</b>：' + r0.trace.verified + ' / ' + r0.trace.points
             + ' 个数据点已回读核对到留档 CSV 的具体行号</div>';
+        }
+        if (r0.fitHints && r0.fitHints.hints && r0.fitHints.hints.length) {
+          h0 += '<div class="fit-hints"><b>适配提示</b>（怎么验证，不是投资建议）'
+            + r0.fitHints.hints.map(function (fh) {
+              return '<p class="fit-hint ' + (fh.level === 'warn' ? 'fit-warn' : 'fit-info') + '">'
+                + escapeHtml(fh.text) + '</p>';
+            }).join('') + '</div>';
         }
       }
       if (task.status === 'success') {

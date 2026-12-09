@@ -21,6 +21,7 @@ const { PROJECT_ROOT } = require('../paths');
 const { validateImport } = require('../import/validate');
 const { runStrategy, validateCard } = require('../../../engine_next/strategy_engine.cjs');
 const sc = require('../strategyCard');
+const { buildFitHints } = require('../fitHints.cjs');
 // 溯源构造复用 C 类的纯函数：按行号回读 source.csv，逐字段比对 K 线与分红。
 // 单点维护，避免策略卡通道另写一份「看起来差不多」的核对逻辑。
 const { buildStockTrace } = require('./stockOhlc.cjs');
@@ -339,6 +340,9 @@ async function execute(ctx) {
     totalFees: result.metrics.totalFees,
     totalDividendTax: result.metrics.totalDividendTax,
     resultSha256: result.reproducibility.resultSha256,
+    // 9:25 竞价跳空过滤的真实执行指标（enabled/HOLD 次数/评估天数/最大跳空）。
+    // 纯透传引擎输出，不改回测语义；前端据此给出「该不该开这个开关」的中性提示。
+    auction: result.metrics.auction || null,
     source: {
       kind: 'EASTMONEY_PUSH2HIS',
       adjust: 'none',
@@ -370,6 +374,9 @@ async function execute(ctx) {
     },
     trace: traceBuild.data.verification,
   };
+  // 适配诊断：由回测结果派生的中性提示（0 笔 / HOLD 次数 / 组合策略口径）。
+  // 用同一份纯函数生成，前端只负责渲染，避免界面与引擎口径漂移。
+  resultPayload.fitHints = buildFitHints(resultPayload, { templateId: effCard.id });
 
   const strategySpecific = {
     templateId: effCard.id,

@@ -342,6 +342,26 @@ body {
 .trace-foot { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .trace-foot a { color: var(--brand); }
 
+/* ---- 预设策略卡 ---- */
+.preset-box {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #f7f9ff;
+}
+.preset-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+.preset-btn { font-size: 12px; }
+/* ---- 适配提示（结果区）---- */
+.fit-hints { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--line); background: #fafbff; }
+.fit-hint { margin: 6px 0 0; font-size: 12px; line-height: 1.7; }
+.fit-hint.fit-warn { color: #8a5a12; }
+.fit-hint.fit-info { color: var(--muted); }
+
 /* ---- V0.4 阶段 B：自然语言策略草案 ---- */
 .nl-box {
   border: 1px dashed var(--line);
